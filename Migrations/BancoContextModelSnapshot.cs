@@ -40,6 +40,20 @@ namespace BancoAula.Api.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Agencias");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Cidade = "Campo Grande",
+                            Nome = "Centro"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Cidade = "Dourados",
+                            Nome = "Norte"
+                        });
                 });
 
             modelBuilder.Entity("BancoAula.Api.Models.Cliente", b =>
@@ -71,6 +85,20 @@ namespace BancoAula.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Clientes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Cpf = "111.111.111-11",
+                            Nome = "Ana Souza"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Cpf = "222.222.222-22",
+                            Nome = "Bruno Lima"
+                        });
                 });
 
             modelBuilder.Entity("BancoAula.Api.Models.Conta", b =>
