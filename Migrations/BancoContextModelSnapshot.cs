@@ -141,6 +141,34 @@ namespace BancoAula.Api.Migrations
                     b.ToTable("Contas");
                 });
 
+            modelBuilder.Entity("BancoAula.Api.Models.Emprestimo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClienteId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DataContrato")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Parcelas")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClienteId");
+
+                    b.ToTable("Emprestimos");
+                });
+
             modelBuilder.Entity("BancoAula.Api.Models.Transacao", b =>
                 {
                     b.Property<int>("Id")
@@ -190,6 +218,17 @@ namespace BancoAula.Api.Migrations
                     b.Navigation("Cliente");
                 });
 
+            modelBuilder.Entity("BancoAula.Api.Models.Emprestimo", b =>
+                {
+                    b.HasOne("BancoAula.Api.Models.Cliente", "Cliente")
+                        .WithMany("Emprestimos")
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cliente");
+                });
+
             modelBuilder.Entity("BancoAula.Api.Models.Transacao", b =>
                 {
                     b.HasOne("BancoAula.Api.Models.Conta", "Conta")
@@ -209,6 +248,8 @@ namespace BancoAula.Api.Migrations
             modelBuilder.Entity("BancoAula.Api.Models.Cliente", b =>
                 {
                     b.Navigation("Contas");
+
+                    b.Navigation("Emprestimos");
                 });
 
             modelBuilder.Entity("BancoAula.Api.Models.Conta", b =>
