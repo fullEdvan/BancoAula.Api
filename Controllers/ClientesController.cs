@@ -16,28 +16,32 @@ public class ClientesController : ControllerBase
 
   [HttpGet]
   public async Task<ActionResult<List<Cliente>>> Get()
-    => Ok(await _db.Clientes.ToListAsync());
+    => Ok(await _db.Clientes.AsNoTracking().ToListAsync());
 
   [HttpGet("{id:int}")]
   public async Task<ActionResult<Cliente>> GetPorId(int id)
   {
-    var cliente = await _db.Clientes.FindAsync(id);
+    var cliente = await _db.Clientes
+                          .AsNoTracking()
+                          .FirstOrDefaultAsync(c => c.Id == id);
+
     if (cliente == null) return NotFound();
     return Ok(cliente);
   }
 
   [HttpGet("{id:int}/emprestimos")]
-    public async Task<ActionResult<List<Emprestimo>>> GetEmprestimosPorCliente(int id)
-    {
-        var clienteExiste = await _db.Clientes.AnyAsync(c => c.Id == id);
-        if (!clienteExiste) return NotFound();
+  public async Task<ActionResult<List<Emprestimo>>> GetEmprestimosPorCliente(int id)
+  {
+    var clienteExiste = await _db.Clientes.AnyAsync(c => c.Id == id);
+    if (!clienteExiste) return NotFound();
 
-        var emprestimos = await _db.Emprestimos
-            .Where(e => e.ClienteId == id)
-            .ToListAsync();
+    var emprestimos = await _db.Emprestimos
+                              .AsNoTracking()
+                              .Where(e => e.ClienteId == id)
+                              .ToListAsync();
 
-        return Ok(emprestimos);
-    }
+    return Ok(emprestimos);
+  }
 
   [HttpPost]
   public async Task<ActionResult<Cliente>> Criar(Cliente novoCliente)
