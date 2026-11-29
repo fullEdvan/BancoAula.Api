@@ -16,10 +16,12 @@ POST {{host}}/api/contas
 Content-Type: application/json
 
 {
-  "clienteId": 2,
-  "numero": 1003,
+  "clienteId": 1,
+  "agenciaId": 1,
+  "numero": 1001,
   "tipo": "Corrente",
-  "saldo": 2500.00
+  "saldo": 1500.00,
+  "ativa": true
 }
 
 ### Atualizar conta 2 (deve retornar 204 No Content)

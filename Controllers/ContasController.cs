@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using BancoAula.Api.Models;
+using BancoAula.Api.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace BancoAula.Api.Controllers;
 
@@ -7,84 +9,69 @@ namespace BancoAula.Api.Controllers;
 [Route("api/[controller]")]
 public class ContasController : ControllerBase
 {
-  private static readonly List<Conta> _contas = new()
-    {
-        new Conta { Id = 1, ClienteId = 1, Numero = 1001,
-                    Tipo = "Corrente", Saldo = 1500m },
-        new Conta { Id = 2, ClienteId = 1, Numero = 1002,
-                    Tipo = "Poupanca", Saldo = 5200m }
-    };
-  private static int _proximoId = 3;
+  private readonly BancoContext _db;
+
+  public ContasController(BancoContext db) => _db = db;
 
   [HttpGet]
-  public ActionResult<List<Conta>> GetTodas([FromQuery] string? tipo)
-  {
-    if (string.IsNullOrEmpty(tipo))
-      return Ok(_contas);
-
-    var contasFiltradas = _contas
-        .Where(c => c.Tipo.Equals(tipo, StringComparison.OrdinalIgnoreCase))
-        .ToList();
-    return Ok(contasFiltradas);
-  }
+  public async Task<ActionResult<List<Conta>>> Get()
+    => Ok(await _db.Contas.ToListAsync());
 
   [HttpGet("{id:int}")]
-  public ActionResult<Conta> GetPorId(int id)
+  public async Task<ActionResult<Conta>> GetPorId(int id)
   {
-    var conta = _contas.FirstOrDefault(c => c.Id == id);
-    if (conta == null)
-      return NotFound();
-
+    var conta = await _db.Contas.FindAsync(id);
+    if (conta == null) return NotFound();
     return Ok(conta);
   }
 
   [HttpPost]
-  public ActionResult<Conta> Criar(Conta novaConta)
+  public async Task<ActionResult<Conta>> Criar(Conta novaConta)
   {
-    novaConta.Id = _proximoId++;
-    _contas.Add(novaConta);
-
-    return CreatedAtAction(
-        nameof(GetPorId), new { id = novaConta.Id }, novaConta);
+    _db.Contas.Add(novaConta);
+    await _db.SaveChangesAsync();
+    return CreatedAtAction(nameof(GetPorId), new { id = novaConta.Id }, novaConta);
   }
 
   [HttpPost("{id:int}/depositos")]
-  public ActionResult<Conta> Depositar(int id, ValorDto valorDto)
+  public async Task<ActionResult<Conta>> Depositar(int id, ValorDto valorDto)
   {
     if (valorDto.Valor <= 0)
       return BadRequest("O valor do depósito deve ser maior que zero.");
 
-    var conta = _contas.FirstOrDefault(c => c.Id == id);
+    var conta = await _db.Contas.FindAsync(id);
 
     if (conta == null)
       return NotFound();
 
     conta.Saldo += valorDto.Valor;
+    await _db.SaveChangesAsync();
     return Ok(conta);
   }
 
   [HttpPut("{id:int}")]
-  public IActionResult Atualizar(int id, Conta dados)
+  public async Task<IActionResult> Atualizar(int id, Conta dados)
   {
-    var conta = _contas.FirstOrDefault(c => c.Id == id);
+    var conta = await _db.Contas.FindAsync(id);
     if (conta == null)
       return NotFound();
+
     conta.Tipo = dados.Tipo;
     conta.Saldo = dados.Saldo;
     conta.Ativa = dados.Ativa;
-
+  
+    await _db.SaveChangesAsync();
     return NoContent();
   }
 
   [HttpDelete("{id:int}")]
-  public IActionResult Remover(int id)
+  public async Task<IActionResult> Remover(int id)
   {
-    var conta = _contas.FirstOrDefault(c => c.Id == id);
+    var conta = await _db.Contas.FindAsync(id);
+    if (conta == null) return NotFound();
 
-    if (conta == null)
-      return NotFound();
-
-    _contas.Remove(conta);
+    _db.Contas.Remove(conta);
+    await _db.SaveChangesAsync();
     return NoContent();
   }
 }
