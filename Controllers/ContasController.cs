@@ -15,12 +15,18 @@ public class ContasController : ControllerBase
 
   [HttpGet]
   public async Task<ActionResult<List<Conta>>> Get()
-    => Ok(await _db.Contas.ToListAsync());
+    => Ok(await _db.Contas
+                  .AsNoTracking()
+                  .ToListAsync());
 
   [HttpGet("{id:int}")]
   public async Task<ActionResult<Conta>> GetPorId(int id)
   {
-    var conta = await _db.Contas.FindAsync(id);
+    var conta = await _db.Contas
+                        .AsNoTracking()
+                        .Include(c => c.Cliente)
+                        .FirstOrDefaultAsync(c => c.Id == id);
+
     if (conta == null) return NotFound();
     return Ok(conta);
   }
