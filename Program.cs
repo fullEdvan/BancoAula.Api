@@ -1,5 +1,7 @@
 using BancoAula.Api.Data;
 using Microsoft.EntityFrameworkCore;
+using BancoAula.Api.Repositories;
+using BancoAula.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +14,10 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<BancoContext>(opcoes =>
     opcoes.UseSqlServer(
         builder.Configuration.GetConnectionString("Padrao")));
+
+// Registro das camadas na Injeção de Dependência
+builder.Services.AddScoped<IContaRepository, ContaRepository>();
+builder.Services.AddScoped<IContaService, ContaService>();
 
 var app = builder.Build();
 
