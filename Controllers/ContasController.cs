@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using BancoAula.Api.Models;
 using BancoAula.Api.Data;
 using Microsoft.EntityFrameworkCore;
+using BancoAula.Api.Dtos;
 
 namespace BancoAula.Api.Controllers;
 
@@ -81,5 +82,3 @@ public class ContasController : ControllerBase
     return NoContent();
   }
 }
-
-public record ValorDto(decimal Valor);
