@@ -3,6 +3,7 @@ using BancoAula.Api.Models;
 using BancoAula.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using BancoAula.Api.Dtos;
+using BancoAula.Api.Services;
 
 namespace BancoAula.Api.Controllers;
 
@@ -10,75 +11,58 @@ namespace BancoAula.Api.Controllers;
 [Route("api/[controller]")]
 public class ContasController : ControllerBase
 {
-  private readonly BancoContext _db;
+  private readonly IContaService _service;
 
-  public ContasController(BancoContext db) => _db = db;
+  public ContasController(IContaService service) => _service = service;
 
   [HttpGet]
-  public async Task<ActionResult<List<Conta>>> Get()
-    => Ok(await _db.Contas
-                  .AsNoTracking()
-                  .ToListAsync());
+  public async Task<ActionResult<List<ContaResponseDto>>> Get()
+    => Ok(await _service.ListarAsync());
 
   [HttpGet("{id:int}")]
-  public async Task<ActionResult<Conta>> GetPorId(int id)
-  {
-    var conta = await _db.Contas
-                        .AsNoTracking()
-                        .Include(c => c.Cliente)
-                        .FirstOrDefaultAsync(c => c.Id == id);
+  public async Task<ActionResult<ContaResponseDto>> GetPorId(int id)
+    => Ok(await _service.ObterAsync(id));
 
-    if (conta == null) return NotFound();
-    return Ok(conta);
-  }
-
-  [HttpPost]
-  public async Task<ActionResult<Conta>> Criar(Conta novaConta)
+  /*[HttpPost]
+  public async Task<ActionResult<ContaResponseDto>> Criar(CriarContaDto dto)
   {
-    _db.Contas.Add(novaConta);
-    await _db.SaveChangesAsync();
+    var novaConta = await _service.CriarAsync(dto);
     return CreatedAtAction(nameof(GetPorId), new { id = novaConta.Id }, novaConta);
-  }
+  }*/
 
-  [HttpPost("{id:int}/depositos")]
-  public async Task<ActionResult<Conta>> Depositar(int id, ValorDto valorDto)
-  {
-    if (valorDto.Valor <= 0)
-      return BadRequest("O valor do depósito deve ser maior que zero.");
+  /*[HttpPost("{id:int}/depositos")]
+public async Task<ActionResult<ContaResponseDto>> Depositar(
+    int id, ValorDto dto)
+    => Ok(await _service.DepositarAsync(id, dto.Valor));*/
 
-    var conta = await _db.Contas.FindAsync(id);
+  [HttpPost("{id:int}/saques")]
+  public async Task<ActionResult<ContaResponseDto>> Sacar(
+        int id, ValorDto dto)
+        => Ok(await _service.SacarAsync(id, dto.Valor));
 
-    if (conta == null)
-      return NotFound();
-
-    conta.Saldo += valorDto.Valor;
-    await _db.SaveChangesAsync();
-    return Ok(conta);
-  }
-
-  [HttpPut("{id:int}")]
+  /*[HttpPut("{id:int}")]
   public async Task<IActionResult> Atualizar(int id, Conta dados)
   {
-    var conta = await _db.Contas.FindAsync(id);
+    var conta = await _service.Contas.FindAsync(id);
     if (conta == null)
       return NotFound();
 
     conta.Tipo = dados.Tipo;
     conta.Saldo = dados.Saldo;
     conta.Ativa = dados.Ativa;
-  
-    await _db.SaveChangesAsync();
+
+    await _service.SaveChangesAsync();
     return NoContent();
   }
 
   [HttpDelete("{id:int}")]
   public async Task<IActionResult> Remover(int id)
   {
-    var conta = await _db.Contas.FindAsync(id);
+    var conta = await _service.Contas.FindAsync(id);
     if (conta == null) return NotFound();
 
-    _db.Contas.Remove(conta);
-    await _db.SaveChangesAsync();
+    _service.Contas.Remove(conta);
+    await _service.SaveChangesAsync();
     return NoContent();
-  }
+  }*/
 }

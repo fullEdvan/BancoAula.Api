@@ -42,6 +42,17 @@ public class ContaService : IContaService
     return Mapear(conta);
   }
 
+  /*public async Task<ContaResponseDto> DepositarAsync(int id, decimal valor)
+  {
+    var conta = await _repo.ObterPorIdAsync(id)
+        ?? throw new KeyNotFoundException(
+            $"Conta {id} não encontrada.");
+
+    conta.Saldo += valor;
+    await _repo.AtualizarAsync(conta);
+    return Mapear(conta);
+  }*/
+
   public async Task<ContaResponseDto> SacarAsync(int id, decimal valor)
   {
     var conta = await _repo.ObterPorIdAsync(id)
