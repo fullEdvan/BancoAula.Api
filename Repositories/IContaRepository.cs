@@ -4,7 +4,7 @@ namespace BancoAula.Api.Repositories;
 
 public interface IContaRepository
 {
-  Task<List<Conta>> ListarAsync();
+  Task<List<Conta>> ListarAsync(int pagina, int tamanho);
   Task<Conta?> ObterPorIdAsync(int id);
   Task<Conta> AdicionarAsync(Conta conta);
   Task AtualizarAsync(Conta conta);

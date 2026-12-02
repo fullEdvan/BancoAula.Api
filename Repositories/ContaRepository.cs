@@ -10,8 +10,13 @@ public class ContaRepository : IContaRepository
 
   public ContaRepository(BancoContext db) => _db = db;
 
-  public async Task<List<Conta>> ListarAsync()
-      => await _db.Contas.AsNoTracking().ToListAsync();
+  public async Task<List<Conta>> ListarAsync(int pagina, int tamanho)
+      => await _db.Contas
+      .AsNoTracking()
+      .OrderBy(c => c.Id)
+      .Skip((pagina - 1) * tamanho)
+      .Take(tamanho)
+      .ToListAsync();
 
   public async Task<Conta?> ObterPorIdAsync(int id)
       => await _db.Contas.FindAsync(id);
