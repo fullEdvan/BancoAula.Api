@@ -13,8 +13,11 @@ public class ContasController : ControllerBase
   public ContasController(IContaService service) => _service = service;
 
   [HttpGet]
-  public async Task<ActionResult<List<ContaResponseDto>>> Get()
-    => Ok(await _service.ListarAsync());
+  [ProducesResponseType(typeof(List<ContaResponseDto>), 200)]
+  public async Task<ActionResult<List<ContaResponseDto>>> Get(
+    [FromQuery] int pagina = 1, 
+    [FromQuery] int tamanho = 10)
+    => Ok(await _service.ListarAsync(pagina, tamanho));
 
   /// <summary>
   /// Busca uma conta pelo identificador.

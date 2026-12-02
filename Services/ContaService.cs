@@ -14,9 +14,13 @@ public class ContaService : IContaService
     _repo = repo;
   }
 
-  public async Task<List<ContaResponseDto>> ListarAsync()
+  public async Task<List<ContaResponseDto>> ListarAsync(int pagina, int tamanho)
   {
-    var contas = await _repo.ListarAsync();
+    if (pagina < 1) pagina = 1;
+    if (tamanho < 1) tamanho = 10;
+    if (tamanho > 100) tamanho = 100;
+
+    var contas = await _repo.ListarAsync(pagina, tamanho);
     return contas.Select(Mapear).ToList();
   }
 
