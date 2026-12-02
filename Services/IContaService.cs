@@ -5,6 +5,7 @@ namespace BancoAula.Api.Services;
 public interface IContaService
 {
   Task<List<ContaResponseDto>> ListarAsync();
+  Task<List<TransacaoResponseDto>> ListarTransacoesAsync(int id);
   Task<ContaResponseDto> ObterAsync(int id);
   Task<ContaResponseDto> CriarAsync(CriarContaDto dto);
   Task<ContaResponseDto> DepositarAsync(int id, decimal valor);

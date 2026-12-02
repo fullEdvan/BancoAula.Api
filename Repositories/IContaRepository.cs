@@ -9,4 +9,5 @@ public interface IContaRepository
   Task<Conta> AdicionarAsync(Conta conta);
   Task AtualizarAsync(Conta conta);
   Task RemoverAsync(Conta conta);
+  Task<Conta?> ObterComTransacoesAsync(int id);
 }

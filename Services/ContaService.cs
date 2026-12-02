@@ -20,6 +20,23 @@ public class ContaService : IContaService
     return contas.Select(Mapear).ToList();
   }
 
+  public async Task<List<TransacaoResponseDto>> ListarTransacoesAsync(int id)
+  {
+    var conta = await _repo.ObterComTransacoesAsync(id)
+        ?? throw new KeyNotFoundException(
+            $"Conta {id} não encontrada.");
+
+    return conta.Transacoes
+        .Select(t => new TransacaoResponseDto
+        {
+          Id = t.Id,
+          Tipo = t.Tipo,
+          Valor = t.Valor,
+          DataHora = t.DataHora
+        })
+        .ToList();
+  }
+
   public async Task<ContaResponseDto> ObterAsync(int id)
   {
     var conta = await _repo.ObterPorIdAsync(id)
@@ -51,10 +68,11 @@ public class ContaService : IContaService
     conta.Saldo += valor;
     conta.Transacoes.Add(new Transacao
     {
-        Tipo = "Deposito",
-        Valor = valor,
-        DataHora = DateTime.Now
+      Descricao = "Depósito via API",
+      Tipo = "Deposito",
+      Valor = valor
     });
+    
     await _repo.AtualizarAsync(conta);
     return Mapear(conta);
   }

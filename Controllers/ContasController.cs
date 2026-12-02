@@ -28,6 +28,12 @@ public class ContasController : ControllerBase
   public async Task<ActionResult<ContaResponseDto>> GetPorId(int id)
     => Ok(await _service.ObterAsync(id));
 
+  [HttpGet("{id:int}/transacoes")]
+  public async Task<ActionResult<List<TransacaoResponseDto>>> ListarTransacoes(int id)
+  => Ok(await _service.ListarTransacoesAsync(id));
+
+  
+
   [HttpPost]
   public async Task<ActionResult<ContaResponseDto>> Criar(CriarContaDto dto)
   {

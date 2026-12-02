@@ -31,4 +31,9 @@ public class ContaRepository : IContaRepository
     _db.Contas.Remove(conta);
     await _db.SaveChangesAsync();
   }
+
+  public async Task<Conta?> ObterComTransacoesAsync(int id)
+    => await _db.Contas
+        .Include(c => c.Transacoes)
+        .FirstOrDefaultAsync(c => c.Id == id);
 }
