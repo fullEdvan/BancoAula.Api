@@ -1,7 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using BancoAula.Api.Models;
-using BancoAula.Api.Data;
-using Microsoft.EntityFrameworkCore;
 using BancoAula.Api.Dtos;
 using BancoAula.Api.Services;
 
@@ -31,17 +28,28 @@ public class ContasController : ControllerBase
   public async Task<ActionResult<ContaResponseDto>> GetPorId(int id)
     => Ok(await _service.ObterAsync(id));
 
-  /*[HttpPost]
+  [HttpPost]
   public async Task<ActionResult<ContaResponseDto>> Criar(CriarContaDto dto)
   {
     var novaConta = await _service.CriarAsync(dto);
     return CreatedAtAction(nameof(GetPorId), new { id = novaConta.Id }, novaConta);
-  }*/
+  }
 
-  /*[HttpPost("{id:int}/depositos")]
-public async Task<ActionResult<ContaResponseDto>> Depositar(
+  /// <summary>
+  /// Realiza um depósito na conta informada.
+  /// </summary>
+  /// <param name="id">Id da conta.</param>
+  /// <param name="dto">Objeto contendo o valor a ser depositado.</param>
+  /// <response code="200">Depósito realizado com sucesso.</response>
+  /// <response code="400">Valor de depósito inválido.</response>
+  /// <response code="404">Conta não encontrada.</response>
+  [HttpPost("{id:int}/depositos")]
+  [ProducesResponseType(typeof(ContaResponseDto), 200)]
+  [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+  public async Task<ActionResult<ContaResponseDto>> Depositar(
     int id, ValorDto dto)
-    => Ok(await _service.DepositarAsync(id, dto.Valor));*/
+    => Ok(await _service.DepositarAsync(id, dto.Valor));
 
   /// <summary>
   /// Realiza um saque na conta informada.
@@ -59,29 +67,17 @@ public async Task<ActionResult<ContaResponseDto>> Depositar(
         int id, ValorDto dto)
         => Ok(await _service.SacarAsync(id, dto.Valor));
 
-  /*[HttpPut("{id:int}")]
-  public async Task<IActionResult> Atualizar(int id, Conta dados)
+  [HttpPut("{id:int}")]
+  public async Task<IActionResult> Atualizar(int id, AtualizarContaDto dto)
   {
-    var conta = await _service.Contas.FindAsync(id);
-    if (conta == null)
-      return NotFound();
-
-    conta.Tipo = dados.Tipo;
-    conta.Saldo = dados.Saldo;
-    conta.Ativa = dados.Ativa;
-
-    await _service.SaveChangesAsync();
+    await _service.AtualizarAsync(id, dto);
     return NoContent();
   }
 
   [HttpDelete("{id:int}")]
   public async Task<IActionResult> Remover(int id)
   {
-    var conta = await _service.Contas.FindAsync(id);
-    if (conta == null) return NotFound();
-
-    _service.Contas.Remove(conta);
-    await _service.SaveChangesAsync();
+    await _service.RemoverAsync(id);
     return NoContent();
-  }*/
+  }
 }

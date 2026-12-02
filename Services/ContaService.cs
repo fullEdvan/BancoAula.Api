@@ -42,16 +42,22 @@ public class ContaService : IContaService
     return Mapear(conta);
   }
 
-  /*public async Task<ContaResponseDto> DepositarAsync(int id, decimal valor)
+  public async Task<ContaResponseDto> DepositarAsync(int id, decimal valor)
   {
     var conta = await _repo.ObterPorIdAsync(id)
         ?? throw new KeyNotFoundException(
             $"Conta {id} não encontrada.");
 
     conta.Saldo += valor;
+    conta.Transacoes.Add(new Transacao
+    {
+        Tipo = "Deposito",
+        Valor = valor,
+        DataHora = DateTime.Now
+    });
     await _repo.AtualizarAsync(conta);
     return Mapear(conta);
-  }*/
+  }
 
   public async Task<ContaResponseDto> SacarAsync(int id, decimal valor)
   {
@@ -75,4 +81,25 @@ public class ContaService : IContaService
     Tipo = c.Tipo,
     Saldo = c.Saldo
   };
+
+  public async Task<ContaResponseDto> AtualizarAsync(int id, AtualizarContaDto dto)
+  {
+    var conta = await _repo.ObterPorIdAsync(id)
+        ?? throw new KeyNotFoundException(
+            $"Conta {id} não encontrada.");
+
+    conta.Tipo = dto.Tipo;
+    conta.Ativa = dto.Ativa;
+
+    await _repo.AtualizarAsync(conta);
+    return Mapear(conta);
+  }
+
+  public async Task RemoverAsync(int id)
+  {
+    var conta = await _repo.ObterPorIdAsync(id)
+        ?? throw new KeyNotFoundException($"Conta {id} não encontrada.");
+
+    await _repo.RemoverAsync(conta);
+  }
 }
