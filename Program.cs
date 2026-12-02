@@ -2,6 +2,7 @@ using BancoAula.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using BancoAula.Api.Repositories;
 using BancoAula.Api.Services;
+using BancoAula.Api.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +21,8 @@ builder.Services.AddScoped<IContaRepository, ContaRepository>();
 builder.Services.AddScoped<IContaService, ContaService>();
 
 var app = builder.Build();
+
+app.UseMiddleware<ErroMiddleware>();
 
 // 2. Ativa a interface visual do Swagger em desenvolvimento
 if (app.Environment.IsDevelopment())
